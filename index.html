@@ -108,6 +108,54 @@ return pipe+drops+dot(103,273,66,dark)+dot(103,273,58,mint)+(stop?rotor:spin(rot
 page('Potential and voltage','Think of a water pump','Electric potential describes energy per unit charge relative to a reference. Voltage is the difference between two points, measured in volts. Think of a difference in water pressure.',['Normal','More pressure','Narrow pipe','Close tap'],a=>[water(a),['The pump maintains a pressure difference, much as a battery maintains voltage.','More pressure difference drives more flow through the same pipe.','A restriction reduces flow around the whole loop.','Pressure can remain when flow stops. An open electrical switch acts like a closed water tap.'][a]])
 page('Electric current','How much charge passes?','Current is the amount of charge crossing a point each second. We measure it in amperes. Watch the markers pass the line.',['Lower current','Higher current'],a=>[rect(36,183,588,112,48,'#c9dff7')+run('M75 239H585',a?2:6,12)+path('M330 126V358',red,6)+'<circle cx="330" cy="239" fill="none" stroke="#c44b2c" stroke-width="3"><animate attributeName="r" values="8;38;38" dur="'+(a?1/6:.5)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;0" dur="'+(a?1/6:.5)+'s" repeatCount="indefinite"/></circle>'+text(330,96,'Counting point')+line(a?'More charge per second':'Less charge per second',415),'Each dot represents an equal amount of charge. A higher current means more charge crosses the line in the same time.'])
 page('Resistance','What restricts current?','Resistance describes how strongly a component opposes current. We measure it in ohms (Ω). Keep the pump setting fixed and change the pipe width.',['Wide pipe','Narrow pipe'],a=>[water(a?2:0),a?'The restriction reduces the flow everywhere. In a circuit, increasing resistance reduces current at a fixed voltage.':'A wider path offers less resistance. The water model helps compare flow, but charge is not a liquid.'])
+page('Ohm’s law','What is Ohm’s law?','For an ohmic resistor at a steady temperature, voltage equals current multiplied by resistance. Keep the resistor fixed and change the supply voltage. What happens to the current?',['2 V','5 V','10 V'],a=>{
+ const volts=[2,5,10][a],d='M249 359H122V171H538V359H411'
+ const v=text(330,68,'V = I × R',48)+path(d,'#b6d5cf',20)+stream(d,18,30/volts,true)
+ +rect(228,137,204,68,13,dark)+text(330,181,'1,000 Ω',30,'white')
+ +rect(239,322,182,74,12,mint)+text(330,369,'+   '+volts+' V   −',29,'white')
+ +text(330,256,volts+' mA  →',34,red)+text(330,289,'Conventional current',19)
+ +fade(line(volts+' V ÷ 1,000 Ω = '+(volts/1000).toFixed(3)+' A',467),0,.3)
+ return [v,'V is voltage in volts, I is current in amperes and R is resistance in ohms. Here, '+volts+' mA is '+(volts/1000).toFixed(3)+' A.']
+})
+function selectOhm(id){b=0;choose(id)}
+page('Ohm’s law','The Ohm’s law triangle','',[],a=>{
+ const problems=[
+  ['A 6 V battery is connected across a 1,000 Ω resistor. How much current flows through the resistor in milliamperes?', 'Cover I. Divide the voltage by the resistance, then convert amperes to milliamperes.', 'I = V ÷ R','6 V ÷ 1,000 Ω = 0.006 A = 6 mA'],
+  ['A current of 0.02 A flows through a 200 Ω resistor. What voltage would a meter read across the resistor?', 'Cover V. The two remaining letters sit side by side, so multiply current by resistance.', 'V = I × R','0.02 A × 200 Ω = 4 V'],
+  ['A 500 Ω resistor is connected across a 5 V supply. What current flows through it in milliamperes?', 'Cover I. Divide voltage by resistance. One ampere equals 1,000 milliamperes.', 'I = V ÷ R','5 V ÷ 500 Ω = 0.01 A = 10 mA'],
+  ['A resistor has 3 V across it. The current through it is 0.01 A. What is its resistance in ohms?', 'Cover R. Divide the voltage by the current in amperes.', 'R = V ÷ I','3 V ÷ 0.01 A = 300 Ω']
+ ]
+ const [question,hint,formula,result]=problems[a]
+ $('copy').textContent=question
+ ;['Reset','Find V','Find I','Find R'].forEach((title,j)=>act(title,()=>selectOhm(j),a===j))
+ act(b===1?'Hide hint':'Hint',()=>{b=b===1?0:1;draw()},b===1)
+ act(b===2?'Hide answer':'Show answer',()=>{b=b===2?0:2;draw()},b===2)
+ const fields=[
+ ['V','Voltage','M330 21 L465 210 H195 Z',330,151,'#fce4a5'],
+ ['I','Current','M195 210 H330 V386 H69 Z',230,307,'#c7e9df'],
+ ['R','Resistance','M330 210 H465 L591 386 H330 Z',430,307,'#d4e3ff']]
+ const tri=fields.map(([letter,name,shape,x,y,col],k)=>{
+ const id=k+1,covered=a===id
+ return '<g role="button" tabindex="0" aria-label="Find '+name+'" aria-pressed="'+covered+'" style="cursor:pointer" onclick="selectOhm('+id+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();selectOhm('+id+')}"><path d="'+shape+'" stroke="'+dark+'" stroke-width="6" stroke-linejoin="round" fill="'+col+'"/>'+text(x,y,letter,55)+text(x,y+34,name,19)+(covered?fade('<path d="'+shape+'" stroke="'+dark+'" stroke-width="5" stroke-linejoin="round" fill="'+dark+'"/>'+text(x,y,'?',54,yellow),0,.2):'')+'</g>'
+ }).join('')
+ const op=a===1?text(330,310,'×',34,'white'):a?text(a===2?402:258,220,'÷',34,'white'):''
+ const spot=a?dot(a===1?330:a===2?402:258,a===1?299:209,24,mint)+op:dot(258,209,24,mint)+text(258,220,'÷',34,'white')+dot(402,209,24,mint)+text(402,220,'÷',34,'white')+dot(330,299,24,mint)+text(330,310,'×',34,'white')
+ const caption=b?formula:'Which calculation would you use?'
+ return [tri+spot+fade(text(330,464,caption,b?40:24,mint),0,.23),b===2?result:b===1?hint:'']
+})
+page('Ohm’s law · Practice','Which resistor will light the LED?','You have a 9 V battery and a red LED with a forward voltage of 2 V at 10 mA. What resistance should you connect in series to get 10 mA?',['Question','Hint','Show answer','Choose a resistor'],a=>{
+ const d='M232 359H89V135H571V359H428'
+ let v=path(d,'#a8c9c5',18)+(a===3?stream(d,16,8,true):'')
+ +rect(227,324,206,70,14,dark)+text(330,368,'+    9 V    −',31,'white')
+ +rect(125,104,184,62,10,yellow)+text(217,144,['R = ?','R = ?','700 Ω','750 Ω'][a],28)
+ +text(217,75,a?'7 V across R':'Resistor',21)
+ +(a===3?glow(453,135,79,'ruby'):'')+dot(453,135,39,a===3?'#ff4022':red)+text(453,143,'LED',22,'white')
+ +text(453,75,'Red LED · 2 V',21)+text(396,143,'+',26)+text(509,143,'−',26)
+ +text(330,236,['Target current = 10 mA','9 V − 2 V = 7 V','R = 7 V ÷ 0.010 A','7 V ÷ 750 Ω ≈ 9.3 mA'][a],29)
+ +text(330,282,['Find R using the triangle','10 mA = 0.010 A','R = 700 Ω','Use a ¼ W resistor'][a],24,mint)
+ +line(['Predict before revealing the answer','Use the voltage across the resistor','Calculated resistance · 700 Ω','Practical choice · 750 Ω'][a],458)
+ return [v,['Explain which voltage belongs in the formula.','The LED drops 2 V. Divide the remaining voltage by the target current in amperes.','The calculated value is 700 Ω. Why would using all 9 V in the formula give a different answer?','A standard 750 Ω resistor gives slightly less than 10 mA under these assumptions. The resistor dissipates about 0.065 W. Never connect the bare LED directly to the battery.'][a]]
+})
 page('Ohm’s law','Change one thing at a time','For a resistor at a steady temperature, voltage, current and resistance are related. Predict what will happen to the current in each case.',['Starting point','Raise voltage','Raise resistance'],a=>{let z=[.5,1,.25][a];return [many(3,j=>text(132,109+j*135,['Voltage','Resistance','Current'][j])+rect(231,77+j*135,380,46,14,'#dae4e1')+'<rect x="231" y="'+(77+j*135)+'" height="46" rx="14" fill="'+[red,mint,blue][j]+'"><animate attributeName="width" from="'+(a?190:0)+'" to="'+(380*[a===1?1:.5,a===2?1:.5,z][j])+'" dur=".7s" fill="freeze"/></rect>')+line('Relative levels compared with the start',469),['The third bar shows the resulting current. Each setting starts from the same baseline.','Double the voltage at the same resistance and the current doubles.','Double the resistance at the same voltage and the current halves.'][a]]})
 page('Electrical power','How quickly is energy transferred?','Power is the rate of energy transfer. One watt means one joule per second. Compare two lamps running for the same length of time.',['5 W lamp','10 W lamp'],a=>['<g transform="translate(0 66)">'+bulb(1)+'</g>'+many(a?10:5,j=>fade(rect(68+54*j,311,42,57,6,yellow),j/(a?10:5),.1))+line(a?'10 joules each second':'5 joules each second',428),'Each block represents one joule. The 10 W lamp transfers twice as much energy per second. Brightness also depends on efficiency.'])
 page('AC and DC','Does current always go one way?','A discharging battery has a fixed polarity. In an AC supply, polarity reverses repeatedly. Watch the direction and the trace over time.',['Direct current','Alternating current'],a=>[rect(45,61,570,80,35,'#cddff6')+(a?many(8,j=>'<g><animateTransform attributeName="transform" type="translate" values="-27 0;27 0;-27 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" dur="3s" repeatCount="indefinite"/>'+dot(104+j*64,101,11,blue)+'</g>'):run('M73 101H590',4,12))+path('M95 195V415M77 310H603',dark,3)+text(68,235,'+')+text(68,393,'−')+text(567,344,'Time',18)+path(many(491,j=>(j?'L':'M')+(95+j)+' '+(a?310-78*Math.sin(j*Math.PI/119):232)),mint,6)+'<circle r="10" fill="#e45c29" stroke="white" stroke-width="3"><animate attributeName="cx" from="95" to="571" dur="6s" repeatCount="indefinite"/><animate attributeName="cy" values="'+many(121,j=>(j?';':'')+(a?310-78*Math.sin(j*Math.PI/30):232))+'" dur="6s" repeatCount="indefinite"/></circle>'+line(a?'Current changes direction':'Current stays in one direction',471),a?'The curve crosses zero as the direction reverses. Use this illustration for AC. Keep classroom experiments on low-voltage DC.':'The flat line shows one example of DC. Its direction stays the same even if the amount varies.'])
